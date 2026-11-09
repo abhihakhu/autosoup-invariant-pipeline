@@ -5,8 +5,8 @@
 #   sbatch --export=ALL,CVE=CVE-2021-3435,CONFIG=invariant scholar/run_one.sbatch
 #   (or use run_matrix.sh to submit all 18)
 #SBATCH --job-name=autosoup-run
-#SBATCH --account=CHANGE_ME
-#SBATCH --partition=CHANGE_ME
+#SBATCH --account=scholar
+#SBATCH --partition=CHANGE_ME   # an x86 partition (not spark-*); see: sinfo -s
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
 #SBATCH --time=12:00:00
