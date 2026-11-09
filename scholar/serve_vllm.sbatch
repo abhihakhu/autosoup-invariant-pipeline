@@ -25,15 +25,18 @@ VLLM_IMAGE=${VLLM_IMAGE:-docker://nvcr.io/nvidia/vllm:CHANGE_ME_TAG}
 SIF=${SIF:-${RCAC_SCRATCH:-$HOME/scratch}/containers/vllm.sif}
 ENDPOINT_FILE=${ENDPOINT_FILE:-$HOME/autosoup-endpoint}
 export HF_HOME=${HF_HOME:-${RCAC_SCRATCH:-$HOME/scratch}/hf}
+export APPTAINER_CACHEDIR=${RCAC_SCRATCH:-$HOME/scratch}/apptainer-cache   # home is too small for images
+# setup_spark.sh has already downloaded the weights; do not re-download inside the job
+export HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
 
-[ -f "$SIF" ] || { mkdir -p "$(dirname "$SIF")"; apptainer pull "$SIF" "$VLLM_IMAGE"; }
+[ -f "$SIF" ] || { echo "No container at $SIF; run scholar/setup_spark.sh first"; exit 1; }
 
 echo "http://$(hostname -f):$PORT/v1" > "$ENDPOINT_FILE"
 echo "Endpoint: $(cat "$ENDPOINT_FILE")"
 trap 'rm -f "$ENDPOINT_FILE"' EXIT
 
 # --enable-auto-tool-choice / --tool-call-parser: AutoSOUP's agents call shell and cscope tools.
-apptainer exec --nv --bind "$HF_HOME" "$SIF" \
+apptainer exec --nv --bind "$HF_HOME" --env HF_HOME="$HF_HOME",HF_HUB_OFFLINE="$HF_HUB_OFFLINE" "$SIF" \
   vllm serve "$MODEL" \
     --host 0.0.0.0 --port "$PORT" \
     --max-model-len "$MAX_LEN" \
