@@ -7,7 +7,7 @@
 #SBATCH --job-name=autosoup-run
 #SBATCH --account=scholar
 #SBATCH --partition=cpu
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=12:00:00
 #SBATCH --output=%x-%j.log
