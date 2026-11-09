@@ -189,6 +189,11 @@ report: cbmc.xml property.xml coverage.xml coverage-mcdc.json
 	--property build/reports/property.xml \
 	--coverage build/reports/coverage.xml
 
+# Print the CBMC flags (used by the InvariantRefiner to re-run targeted checks)
+print-cbmcflags:
+	@echo $(CBMCFLAGS)
+.PHONY: print-cbmcflags
+
 # Preform pre-process on harness:
 process: $(ENTRY)_harness.c $(H_GENERATE_HEADER)
 	mkdir -p build/gotos

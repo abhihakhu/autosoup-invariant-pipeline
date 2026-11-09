@@ -138,10 +138,9 @@ class InvariantRefiner(VulnAwareRefiner):
     # ------------------------------------------------------------ confirmation
 
     def cbmc_flags(self) -> str:
-        res = self.execute_command(
-            "make -s --eval='print-cbmcflags: ; @echo $(CBMCFLAGS)' print-cbmcflags",
-            self.harness_dir, 60)
-        return res.get("stdout", "").strip().splitlines()[-1] if res.get("stdout") else ""
+        res = self.execute_command("make -s print-cbmcflags", self.harness_dir, 60)
+        lines = res.get("stdout", "").strip().splitlines()
+        return lines[-1] if res.get("status") == Status.SUCCESS and lines else ""
 
     def original_properties(self, goto: str, flags: str) -> dict:
         """(file basename, line, description) -> property id, for the original proof."""
@@ -162,6 +161,10 @@ class InvariantRefiner(VulnAwareRefiner):
         """Confirm candidates with bounded checking of the original proof, per loop."""
         goto = os.path.join(self.out_dir, "original.goto")
         flags = self.cbmc_flags()
+        if "--unwind" not in flags:
+            # Never run the original proof without its unwinding limits; it would not terminate.
+            logger.error(f"[ERROR] Could not read the proof's CBMC flags ({flags!r}); skipping confirmation.")
+            return {pid: {**c, "confirmed": False, "error": "no_cbmc_flags"} for pid, c in candidates.items()}
         mapping = self.original_properties(goto, flags)
         by_loop = {}
         for c in candidates.values():
