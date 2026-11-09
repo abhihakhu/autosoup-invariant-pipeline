@@ -284,3 +284,11 @@ def rewrite_loop(src: str, line: int, invariant: str, assigns: list[str], tag: s
 def make_copy(src: str, original_path: str) -> str:
     """Prefix so CBMC attributes every line of the copy to the original file."""
     return f'#line 1 "{original_path}"\n' + src
+
+
+def loop_span(src: str, line: int) -> tuple[int, int]:
+    """(first, last) source line of the loop at `line`, including its body."""
+    toks = tokenize(src)
+    loop = find_loop(src, toks, line)
+    last = loop.head_close + 1 if loop.kind == "do" else loop.body_end
+    return line_of(src, toks[loop.kw].start), line_of(src, toks[last].start)

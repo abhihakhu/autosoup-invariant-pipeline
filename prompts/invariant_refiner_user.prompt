@@ -1,0 +1,28 @@
+Below are loops that CBMC could not fully unroll within the current bounds in this proof.
+
+## Loops
+
+{LOOPS}
+
+## Loop Source Code
+
+{LOOP_SOURCES}
+
+## Current Harness
+
+Preconditions in the harness (`__CPROVER_assume`) constrain the states reachable at each loop:
+
+{CURRENT_HARNESS}
+
+## Project Information
+
+- Project directory: {PROJECT_DIR}
+- Harness directory: {HARNESS_DIR}
+- Target file: {TARGET_FILE}
+
+## Your Task
+
+For each loop above:
+1. Work out which variables the loop modifies, including through called functions.
+2. Work out how the loop counters relate to the buffers and pointers the body accesses.
+3. Propose an invariant that holds at the loop head on every iteration, and the assigns list.

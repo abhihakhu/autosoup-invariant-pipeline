@@ -107,3 +107,28 @@ class VulnAwareRefinerResponse(BaseModel):
             "num_loop_unwindings_set": self.num_loop_unwindings_set,
             "updated_makefile": self.updated_makefile
         }
+
+
+class LoopInvariantProposal(BaseModel):
+    """One loop's invariant proposal for the InvariantRefiner agent."""
+    loop_id: str
+    invariant: str
+    assigns: list[str]
+    rationale: str
+
+
+class InvariantRefinerResponse(BaseModel):
+    """
+    Response model for the InvariantRefiner agent.
+
+    - analysis: How each loop's state evolves and which accesses depend on iteration count
+    - proposals: One invariant and assigns list per loop
+    """
+    analysis: str
+    proposals: list[LoopInvariantProposal]
+
+    def to_dict(self):
+        return {
+            "analysis": self.analysis,
+            "proposals": [p.model_dump() for p in self.proposals],
+        }
