@@ -15,7 +15,8 @@
 #SBATCH --output=%x-%j.log
 
 set -euo pipefail
-module load modtree/spark
+# Spark nodes may lack /etc/profile.d/modules.sh; do not let a missing module command abort the job
+{ type module >/dev/null 2>&1 && module load modtree/spark; } || echo "module load modtree/spark unavailable; continuing"
 MODEL=${MODEL:-openai/gpt-oss-120b}
 PORT=${PORT:-8000}
 MAX_LEN=${MAX_LEN:-131072}
