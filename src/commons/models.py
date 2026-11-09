@@ -87,6 +87,15 @@ class LLM(ABC):
                 self._delay_for_retry(attempt_count=attempt)
         return None
 
+def to_chat_tool(tool: dict) -> dict:
+    """Convert a Responses-API tool definition to the Chat Completions format LiteLLM expects."""
+    if "function" in tool:
+        return tool
+    return {
+        "type": "function",
+        "function": {k: tool[k] for k in ("name", "description", "parameters") if k in tool},
+    }
+
 class LiteLLM(LLM):
     """LLM implementation using LiteLLM"""
 
@@ -122,6 +131,7 @@ class LiteLLM(LLM):
             "reasoning_tokens": 0,
             "total_tokens": 0
         }
+        chat_tools = [to_chat_tool(t) for t in llm_tools]
 
         while True:
             # Call the model
@@ -131,10 +141,10 @@ class LiteLLM(LLM):
                         model=self.name,
                         messages=[{"role": "system", "content": system_messages}] + input_list,
                         response_format=output_format,
-                        tool_choice="auto",
-                        reasoning="low",
-                        tools=llm_tools,
+                        reasoning_effort=os.getenv("AUTOSOUP_REASONING_EFFORT", "low"),
                         temperature=1.0,
+                        drop_params=True,
+                        **({"tools": chat_tools, "tool_choice": "auto"} if chat_tools else {}),
                     ),
                     [pydantic_core._pydantic_core.ValidationError]
                 )
@@ -145,9 +155,11 @@ class LiteLLM(LLM):
             # Update token usage
             if client_response.usage:
                 token_usage["input_tokens"] += client_response.usage.prompt_tokens
-                token_usage["cached_tokens"] += client_response.usage.prompt_tokens_details.cached_tokens or 0
+                prompt_details = getattr(client_response.usage, "prompt_tokens_details", None)
+                completion_details = getattr(client_response.usage, "completion_tokens_details", None)
+                token_usage["cached_tokens"] += getattr(prompt_details, "cached_tokens", 0) or 0
                 token_usage["output_tokens"] += client_response.usage.completion_tokens
-                token_usage["reasoning_tokens"] += client_response.usage.completion_tokens_details.reasoning_tokens or 0
+                token_usage["reasoning_tokens"] += getattr(completion_details, "reasoning_tokens", 0) or 0
                 token_usage["total_tokens"] += client_response.usage.total_tokens
 
             # Find function calls
@@ -158,13 +170,13 @@ class LiteLLM(LLM):
                 break
 
             # Handle each function call and add results back to input_list
+            input_list.append(client_response.choices[0].message)
             for item in function_calls:
                 print("Functions to call: ", item.id)
                 if call_function is None:
                     raise ValueError("call_function must be provided when tools are used.")
                 function_result = call_function(item.function.name, item.function.arguments)
                 function_calls_count += 1
-                input_list.append(client_response.choices[0].message)
                 input_list.append({
                     "role": "tool",
                     "tool_call_id": item.id,

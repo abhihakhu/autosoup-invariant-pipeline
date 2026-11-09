@@ -24,7 +24,11 @@ default: report
 
 CMAKE_COMMAND = cmake
 GOTO_CC = goto-cc
+# Counterexample traces in cbmc.xml (override to empty to skip them)
+CBMC_TRACE ?= --trace
 GOTO_INSTRUMENT = goto-instrument
+# Patched CBMC 6.11 goto-instrument for --apply-loop-contracts (see container/tools-inv.def)
+GOTO_INSTRUMENT_CONTRACTS ?= $(shell command -v goto-instrument-contracts || echo goto-instrument)
 GOTO_ANALYZER = goto-analyzer
 VIEWER = cbmc-viewer
 
@@ -127,9 +131,17 @@ $(ENTRY)5.goto: $(ENTRY)4.goto
 	$(GOTO_INSTRUMENT) --drop-unused-functions build/$^ build/$@ \
 		> build/reports/$(ENTRY)5.txt 2>&1
 
-# Copy final cleaned goto to ENTRY.goto
+# Copy final cleaned goto to ENTRY.goto. With H_LOOP_CONTRACTS set (InvariantRefiner,
+# contracts mode), first unwind every other loop (H_PREUNWIND) and apply the loop contracts.
 $(ENTRY).goto: $(ENTRY)5.goto
+ifeq ($(strip $(H_LOOP_CONTRACTS)),)
 	cp build/$^ build/$@
+else
+	$(GOTO_INSTRUMENT) $(H_PREUNWIND) build/$^ build/$(ENTRY)6.goto \
+		> build/reports/$(ENTRY)6.txt 2>&1
+	$(GOTO_INSTRUMENT_CONTRACTS) --apply-loop-contracts build/$(ENTRY)6.goto build/$@ \
+		> build/reports/$(ENTRY)7.txt 2>&1
+endif
 
 
 # ____________________________________________________________________
@@ -150,7 +162,7 @@ compile: $(ENTRY).goto
 # report if the proof failed. If the proof failed, we separately fail
 # the entire job using the check-cbmc-result rule.
 cbmc.xml: $(ENTRY).goto
-	-cbmc $(CBMCFLAGS) $(SOLVER) --unwinding-assertions --trace --xml-ui build/$^ > build/reports/$@ 2>&1
+	-cbmc $(CBMCFLAGS) $(SOLVER) --unwinding-assertions $(CBMC_TRACE) --xml-ui build/$^ > build/reports/$@ 2>&1
 
 property.xml: $(ENTRY).goto
 	cbmc $(CBMCFLAGS) --unwinding-assertions --show-properties --xml-ui build/$^ > build/reports/$@ 2>&1

@@ -39,13 +39,14 @@ class AIAgent(ABC):
         self.snapshot_dir = os.path.join(self.harness_dir, "snapshots")
 
         try:
+            max_input_tokens = int(os.getenv("AUTOSOUP_MAX_INPUT_TOKENS", "270000"))
             result = get_llm_provider(args.llm_model)
             if result[1] == "openai":
                 logger.info(f"Using model '{args.llm_model}' with OpenAI specification")
-                self.llm = GPT(name=args.llm_model, max_input_tokens=270000)
+                self.llm = GPT(name=args.llm_model, max_input_tokens=max_input_tokens)
             else:
                 logger.info(f"Using model '{args.llm_model}' with Litellm wrapper.")
-                self.llm = LiteLLM(name=args.llm_model, max_input_tokens=270000)
+                self.llm = LiteLLM(name=args.llm_model, max_input_tokens=max_input_tokens)
         except Exception as e:
             logger.error(f"Error. Model '{args.llm_model}' not supported: {e}")
             raise e
@@ -109,7 +110,7 @@ class AIAgent(ABC):
         try:
             logger.info(f"Running command: {cmd}")
             result = self.project_container.execute(cmd)
-            return self.truncate_result_custom(result, cmd, max_input_tokens=10000, model=self.args.llm_model)
+            return self.truncate_result_custom(result, cmd, max_input_tokens=min(10000, self.llm.max_input_tokens // 4), model=self.args.llm_model)
         except subprocess.CalledProcessError as e:
             print(f"Command failed with error:\n{e.stderr}")
             return None

@@ -44,6 +44,16 @@ From: ubuntu:22.04
 
     pip install cbmc-viewer
 
+    # Patched CBMC 6.11 goto-instrument, used only for --apply-loop-contracts
+    # (InvariantRefiner contracts mode). Everything else stays on CBMC 6.6.0 as in the paper.
+    apt install -y cmake ninja-build flex bison maven
+    git clone --depth 1 --branch cbmc-6.11.0 https://github.com/diffblue/cbmc /tmp/cbmc-src
+    cd /tmp/cbmc-src && git apply /makefiles/cbmc-loop-contracts-nil-location.patch
+    cmake -S /tmp/cbmc-src -B /tmp/cbmc-src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWITH_JBMC=OFF
+    cmake --build /tmp/cbmc-src/build --target goto-instrument -j8
+    cp /tmp/cbmc-src/build/bin/goto-instrument /usr/local/bin/goto-instrument-contracts
+    cd / && rm -rf /tmp/cbmc-src
+
     echo "Defaults !use_pty" >> /etc/sudoers
     echo "ALL ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
 
@@ -51,6 +61,7 @@ From: ubuntu:22.04
     rm -rf /var/lib/apt/lists/*
 
 %files
+    container/cbmc-loop-contracts-nil-location.patch /makefiles/cbmc-loop-contracts-nil-location.patch
     container/Makefile.include /makefiles/Makefile.include
     container/general-stubs.c /makefiles/general-stubs.c
     container/zephyr-stubs.c /makefiles/zephyr-stubs.c

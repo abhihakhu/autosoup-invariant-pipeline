@@ -26,6 +26,8 @@ from commons.apptainer_tool import ApptainerProjectContainer
 from commons.docker_tool import DockerProjectContainer
 from stub_generator.handle_function_pointers import FunctionPointerHandler
 from vuln_aware_refiner.vuln_aware_refiner import VulnAwareRefiner
+from invariant_refiner.invariant_refiner import InvariantRefiner
+from invariant_refiner.auto_bound_refiner import AutoBoundRefiner
 from stub_generator.gen_function_stubs import StubGenerator
 from commons.models import Generable
 from validator.precondition_validator import PreconditionValidator
@@ -58,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "mode",
-        choices=["harness", "debugger", "function-stubs", "function-pointers", "coverage", "vuln-aware", "precondition", "makefile-gen", "all"],
+        choices=["harness", "debugger", "function-stubs", "function-pointers", "coverage", "vuln-aware", "auto-bound", "invariant", "precondition", "makefile-gen", "all"],
         help=(
             "Execution mode: "
             "'harness' to generate harness/makefile, "
@@ -132,6 +134,27 @@ def build_parser() -> argparse.ArgumentParser:
             "at each accepted scope widening level."
         ),
     )
+    parser.add_argument(
+        "--auto_bounds",
+        action="store_true",
+        help="In 'all' mode, run the AutoBoundRefiner (bounds from array sizes) after the vuln-aware refiner.",
+    )
+    parser.add_argument(
+        "--invariant_mode",
+        choices=["off", "rewrite", "contracts", "both"],
+        default="off",
+        help=(
+            "Run the InvariantRefiner after the vuln-aware refiner (in 'all' mode) or alone "
+            "('invariant' mode): 'rewrite' replaces loops by their one-step inductive abstraction, "
+            "'contracts' uses CBMC --apply-loop-contracts, 'both' runs each in turn."
+        ),
+    )
+    parser.add_argument(
+        "--invariant_time_budget",
+        type=positive_int,
+        default=1800,
+        help="Wall-clock budget in seconds for each InvariantRefiner run, including confirmation.",
+    )
     return parser
 
 
@@ -187,6 +210,20 @@ def process_mode(args):
             args=args,
             project_container=project_container
         ))
+    if args.mode == "auto-bound" or (args.mode == "all" and args.auto_bounds):
+        agents.append(AutoBoundRefiner(
+            args=args,
+            project_container=project_container
+        ))
+    if args.mode == "invariant" or (args.mode == "all" and args.invariant_mode != "off"):
+        modes = ["rewrite", "contracts"] if args.invariant_mode == "both" else \
+            [args.invariant_mode if args.invariant_mode != "off" else "rewrite"]
+        for mode in modes:
+            agents.append(InvariantRefiner(
+                args=args,
+                project_container=project_container,
+                mode=mode
+            ))
     if args.mode in ["debugger", "all"]:
         agents.append(ProofDebugger(
             args=args,
@@ -270,8 +307,10 @@ def main():
     init_logging(args.log_file)
     logger = setup_logger(__name__)
 
+    # An OpenAI key is only needed for OpenAI models; open-weight models served by vLLM
+    # (e.g. --llm_model hosted_vllm/openai/gpt-oss-120b) use HOSTED_VLLM_API_BASE instead.
     openai_api_key = os.getenv("OPENAI_API_KEY")
-    if openai_api_key is None:
+    if openai_api_key is None and not args.llm_model.startswith("hosted_vllm/"):
         raise EnvironmentError("No OpenAI API key found")
 
     if args.container_engine == "apptainer":

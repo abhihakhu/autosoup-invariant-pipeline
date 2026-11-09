@@ -1,0 +1,34 @@
+{
+  "_comment": "The 6 CVEs AutoSOUP missed (RQ2/rq2.csv), each in the scope config where it was missed. scope_bound for S1/S2 is an assumption to check against the paper.",
+  "os": {
+    "zephyr": {"repo": "https://github.com/AmPaschal/zephyr", "branch": "recreated-cves-20"},
+    "RIOT": {"repo": "https://github.com/AmPaschal/RIOT", "branch": "riot-vulnerabilities-recreated"},
+    "contiki-ng": {"repo": "https://github.com/AmPaschal/contiki-ng", "branch": "recreated-cves"}
+  },
+  "scope_bound": {"S1": 1, "S2": 2},
+  "configs": {
+    "base": [],
+    "autobound": ["--auto_bounds"],
+    "invariant": ["--invariant_mode", "both"]
+  },
+  "targets": [
+    {"cve": "CVE-2021-3435", "os": "zephyr", "scope": "S1",
+     "function": "le_ecred_conn_req", "file": "subsys/bluetooth/host/l2cap.c",
+     "sinks": ["l2cap.c:1658", "l2cap.c:1669"], "miss_cause": "Limited loop unwinding (right bound, time budget)"},
+    {"cve": "CVE-2023-6749", "os": "zephyr", "scope": "S1",
+     "function": "cmd_write", "file": "subsys/settings/src/settings_shell.c",
+     "sinks": ["settings_shell.c:189"], "miss_cause": "Limited loop unwinding (missed in exp-0408, exposed in exp-0411)"},
+    {"cve": "CVE-2023-24820", "os": "RIOT", "scope": "S1",
+     "function": "gnrc_sixlowpan_iphc_recv", "file": "sys/net/gnrc/network_layer/sixlowpan/iphc/gnrc_sixlowpan_iphc.c",
+     "sinks": ["gnrc_sixlowpan_iphc.c:921"], "miss_cause": "Resource exhaustion"},
+    {"cve": "CVE-2023-24821", "os": "RIOT", "scope": "S2",
+     "function": "_rbuf_add", "file": "sys/net/gnrc/network_layer/sixlowpan/frag/rb/gnrc_sixlowpan_frag_rb.c",
+     "sinks": ["gnrc_sixlowpan_frag_rb.c:482"], "miss_cause": "Limited loop unwinding (sink not covered)"},
+    {"cve": "CVE-2023-24823", "os": "RIOT", "scope": "S2",
+     "function": "_iphc_encode", "file": "sys/net/gnrc/network_layer/sixlowpan/iphc/gnrc_sixlowpan_iphc.c",
+     "sinks": ["gnrc_sixlowpan_iphc.c:1457"], "miss_cause": "Limited loop unwinding (sink not covered)"},
+    {"cve": "CVE-2023-50926", "os": "contiki-ng", "scope": "S2",
+     "function": "rpl_process_dio", "file": "os/net/routing/rpl-lite/rpl-dag.c",
+     "sinks": ["rpl-dag.c:161"], "miss_cause": "Resource exhaustion"}
+  ]
+}

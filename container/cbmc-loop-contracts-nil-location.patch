@@ -1,0 +1,13 @@
+diff --git a/src/goto-instrument/contracts/instrument_spec_assigns.cpp b/src/goto-instrument/contracts/instrument_spec_assigns.cpp
+index b346f640..7c6dadca 100644
+--- a/src/goto-instrument/contracts/instrument_spec_assigns.cpp
++++ b/src/goto-instrument/contracts/instrument_spec_assigns.cpp
+@@ -220,7 +220,7 @@ void instrument_spec_assignst::traverse_instructions(
+   {
+     const auto &loc = it->source_location();
+     const auto &loc_fun = loc.get_function();
+-    if(!loc_fun.empty())
++    if(!loc_fun.empty() && loc.is_not_nil())
+     {
+       auto &itv = covered_locations[loc_fun];
+       if(loc_fun == ambient_function_id)

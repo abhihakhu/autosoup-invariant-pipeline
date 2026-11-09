@@ -46,6 +46,7 @@ IMAGE_DEPENDENCIES = (
     "container/Makefile.include",
     "container/general-stubs.c",
     "container/zephyr-stubs.c",
+    "container/cbmc-loop-contracts-nil-location.patch",
 )
 
 
