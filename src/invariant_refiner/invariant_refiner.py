@@ -182,6 +182,10 @@ class InvariantRefiner(VulnAwareRefiner):
                 res = self.execute_command(cmd, self.harness_dir, remaining + 30)
                 elapsed = time.time() - start
                 failed = set(re.findall(r"^\[(\S+)\] .*: FAILURE$", res.get("stdout", ""), re.M))
+                if failed & set(pending):
+                    # Keep the concrete counterexample(s) as evidence
+                    with open(os.path.join(self.out_dir, f"confirm_{loop_id}_K{k}.txt"), "w") as f:
+                        f.write(f"$ {cmd}\n\n{res.get('stdout', '')}")
                 for pid in list(pending):
                     if pid in failed:
                         results[pid] = {**pending.pop(pid), "confirmed": True,
@@ -325,7 +329,9 @@ class InvariantRefiner(VulnAwareRefiner):
                 shutil.copy(path, os.path.join(self.out_dir, name))
         report = os.path.join(self.harness_dir, "build", "report")
         if os.path.exists(report):
-            shutil.copytree(report, os.path.join(self.out_dir, "report"), dirs_exist_ok=True)
+            # viewer-trace.json can be hundreds of MB; confirmed alarms keep their traces in confirm_*.txt
+            shutil.copytree(report, os.path.join(self.out_dir, "report"), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("viewer-trace.json"))
         self.restore_backup(tag)
         self.discard_backup(tag)
         copy_path = os.path.join(self.harness_dir, self.copy_name)

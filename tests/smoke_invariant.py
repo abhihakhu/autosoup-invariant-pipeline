@@ -55,8 +55,9 @@ class FixedLLM:
 
     max_input_tokens = 32000
 
-    def __init__(self, invariant, assigns):
-        self.invariant, self.assigns = invariant, assigns
+    def __init__(self, invariant, assigns, line):
+        self.invariant, self.assigns, self.line = invariant, assigns, line
+        self.loops = []
         self.calls = 0
 
     def chat_llm(self, system, user, output_format, llm_tools=None, call_function=None,
@@ -64,11 +65,11 @@ class FixedLLM:
         import json
         import re
         self.calls += 1
-        loops = json.loads(re.search(r"## Loops\n\n(\[.*?\])\n\n## Loop Source", user, re.S).group(1)) \
-            if "## Loops" in user else []
+        if "## Loops" in user:  # first prompt lists the loops; retries do not
+            self.loops = json.loads(re.search(r"## Loops\n\n(\[.*?\])\n\n## Loop Source", user, re.S).group(1))
         proposals = [LoopInvariantProposal(loop_id=l["loop_id"], invariant=self.invariant,
                                            assigns=self.assigns, rationale="fixed smoke-test proposal")
-                     for l in loops if l["function"] == "le_ecred_conn_req"]
+                     for l in self.loops if int(l["line"]) == self.line]
         return InvariantRefinerResponse(analysis="smoke test", proposals=proposals), {"model_name": "fixed"}
 
 
@@ -97,7 +98,8 @@ def main():
         agent.llm = FixedLLM(
             "0 <= i && i <= BT_L2CAP_ECRED_CHAN_MAX_PER_REQ && __CPROVER_r_ok(buf->data, buf->len)",
             ["i", "scid", "ch", "result", "buf->len", "buf->data",
-             "__CPROVER_object_whole(dcid)", "__CPROVER_object_whole(chan)"])
+             "__CPROVER_object_whole(dcid)", "__CPROVER_object_whole(chan)"],
+            line=1646)
     ok = agent.generate()
     print("generate() ->", ok)
 

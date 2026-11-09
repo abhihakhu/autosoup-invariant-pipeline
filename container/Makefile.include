@@ -24,8 +24,6 @@ default: report
 
 CMAKE_COMMAND = cmake
 GOTO_CC = goto-cc
-# Counterexample traces in cbmc.xml (override to empty to skip them)
-CBMC_TRACE ?= --trace
 GOTO_INSTRUMENT = goto-instrument
 # Patched CBMC 6.11 goto-instrument for --apply-loop-contracts (see container/tools-inv.def)
 GOTO_INSTRUMENT_CONTRACTS ?= $(shell command -v goto-instrument-contracts || echo goto-instrument)
@@ -162,7 +160,7 @@ compile: $(ENTRY).goto
 # report if the proof failed. If the proof failed, we separately fail
 # the entire job using the check-cbmc-result rule.
 cbmc.xml: $(ENTRY).goto
-	-cbmc $(CBMCFLAGS) $(SOLVER) --unwinding-assertions $(CBMC_TRACE) --xml-ui build/$^ > build/reports/$@ 2>&1
+	-cbmc $(CBMCFLAGS) $(SOLVER) --unwinding-assertions --trace --xml-ui build/$^ > build/reports/$@ 2>&1
 
 property.xml: $(ENTRY).goto
 	cbmc $(CBMCFLAGS) --unwinding-assertions --show-properties --xml-ui build/$^ > build/reports/$@ 2>&1
