@@ -10,17 +10,21 @@ export APPTAINER_CACHEDIR=$S/apptainer-cache APPTAINER_TMPDIR=$S/apptainer-tmp H
 mkdir -p "$APPTAINER_CACHEDIR" "$APPTAINER_TMPDIR" "$HF_HOME" "$S/containers"
 [ "$(uname -m)" = aarch64 ] || { echo "Run this on a Spark node (aarch64), not $(uname -m)"; exit 1; }
 
-echo "== pulling nvcr.io/nvidia/vllm:$TAG (several GB)"
-apptainer pull --force "$S/containers/vllm.sif" "docker://nvcr.io/nvidia/vllm:$TAG" &
-pull=$!
+SIF=$S/containers/vllm.sif
+if [ -s "$SIF" ]; then
+  echo "== $SIF already exists; skipping pull (delete it to re-pull)"
+else
+  echo "== pulling nvcr.io/nvidia/vllm:$TAG (several GB)"
+  apptainer pull "$SIF" "docker://nvcr.io/nvidia/vllm:$TAG"
+fi
 
+# The node's system python has no pip; the vLLM image ships huggingface_hub.
 echo "== downloading openai/gpt-oss-120b (~65 GB; skipping the duplicate original/ and metal/ copies)"
-python3 -m pip install --user -q -U "huggingface_hub[cli]"
-export PATH=$HOME/.local/bin:$PATH
-hf download openai/gpt-oss-120b --exclude "original/*" "metal/*"
+apptainer exec --bind "$HF_HOME" --env HF_HOME="$HF_HOME" "$SIF" python3 -c "
+from huggingface_hub import snapshot_download
+print(snapshot_download('openai/gpt-oss-120b', ignore_patterns=['original/*', 'metal/*']))"
 
-wait $pull
 echo "== versions"
-apptainer exec --nv "$S/containers/vllm.sif" python3 -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch.__version__, 'cuda', torch.version.cuda, 'gpu', torch.cuda.get_device_name(0))"
-du -sh "$S/containers/vllm.sif" "$HF_HOME"
+apptainer exec --nv "$SIF" python3 -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch.__version__, 'cuda', torch.version.cuda, 'gpu', torch.cuda.get_device_name(0))"
+du -sh "$SIF" "$HF_HOME"
 echo "== setup done"
