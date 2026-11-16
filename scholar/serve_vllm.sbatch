@@ -31,6 +31,19 @@ export HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
 
 [ -f "$SIF" ] || { echo "No container at $SIF; run scholar/setup_spark.sh first"; exit 1; }
 
+# Loading 61 GiB straight from NFS stalls for minutes per shard (vLLM's unified-memory reservation
+# leaves little page cache). Stage the weights onto the node's local NVMe /tmp once; later jobs on
+# the same node reuse the copy. STAGE_LOCAL=0 loads from scratch as before.
+if [ "${STAGE_LOCAL:-1}" = 1 ]; then
+  LOCAL_HF=${LOCAL_HF:-/tmp/$USER-hf}
+  REPO=hub/models--${MODEL//\//--}
+  mkdir -p "$LOCAL_HF/$REPO"
+  echo "$(date +%T) staging $HF_HOME/$REPO -> $LOCAL_HF/$REPO"
+  if command -v rsync >/dev/null; then rsync -a "$HF_HOME/$REPO/" "$LOCAL_HF/$REPO/"; else cp -an "$HF_HOME/$REPO/." "$LOCAL_HF/$REPO/"; fi
+  echo "$(date +%T) staged $(du -sh "$LOCAL_HF/$REPO" | cut -f1)"
+  export HF_HOME=$LOCAL_HF
+fi
+
 echo "http://$(hostname -f):$PORT/v1" > "$ENDPOINT_FILE"
 echo "Endpoint: $(cat "$ENDPOINT_FILE")"
 trap 'rm -f "$ENDPOINT_FILE"' EXIT
