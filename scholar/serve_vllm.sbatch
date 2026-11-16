@@ -37,11 +37,23 @@ export HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
 if [ "${STAGE_LOCAL:-1}" = 1 ]; then
   LOCAL_HF=${LOCAL_HF:-/tmp/$USER-hf}
   REPO=hub/models--${MODEL//\//--}
+  # The hub cache's snapshot files are symlinks into blobs/ (or elsewhere on scratch), so copy
+  # refs/ and snapshots/ with links dereferenced (-L) and skip blobs/; real files in snapshots/
+  # are a valid cache layout. Remove any symlinks left by an earlier non-dereferencing copy.
   mkdir -p "$LOCAL_HF/$REPO"
+  find "$LOCAL_HF/$REPO" -type l -delete
   echo "$(date +%T) staging $HF_HOME/$REPO -> $LOCAL_HF/$REPO"
-  if command -v rsync >/dev/null; then rsync -a "$HF_HOME/$REPO/" "$LOCAL_HF/$REPO/"; else cp -an "$HF_HOME/$REPO/." "$LOCAL_HF/$REPO/"; fi
-  echo "$(date +%T) staged $(du -sh "$LOCAL_HF/$REPO" | cut -f1)"
-  export HF_HOME=$LOCAL_HF
+  for d in refs snapshots; do
+    if command -v rsync >/dev/null; then rsync -aL "$HF_HOME/$REPO/$d/" "$LOCAL_HF/$REPO/$d/"
+    else mkdir -p "$LOCAL_HF/$REPO/$d" && cp -rLn "$HF_HOME/$REPO/$d/." "$LOCAL_HF/$REPO/$d/"; fi
+  done
+  KB=$(du -sk "$LOCAL_HF/$REPO" | cut -f1)
+  echo "$(date +%T) staged $((KB / 1048576)) GiB"
+  if [ "$KB" -lt $((50 * 1048576)) ]; then
+    echo "staged copy is under 50 GiB; loading from $HF_HOME instead"
+  else
+    export HF_HOME=$LOCAL_HF
+  fi
 fi
 
 echo "http://$(hostname -f):$PORT/v1" > "$ENDPOINT_FILE"
