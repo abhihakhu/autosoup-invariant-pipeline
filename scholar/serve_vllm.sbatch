@@ -65,6 +65,6 @@ apptainer exec --nv --bind "$HF_HOME" --env HF_HOME="$HF_HOME",HF_HUB_OFFLINE="$
   vllm serve "$MODEL" \
     --host 0.0.0.0 --port "$PORT" \
     --max-model-len "$MAX_LEN" \
-    --gpu-memory-utilization "${GPU_UTIL:-0.80}" \
+    --gpu-memory-utilization "${GPU_UTIL:-0.75}" \
     --enable-auto-tool-choice --tool-call-parser openai \
     --served-model-name "$MODEL"
