@@ -24,8 +24,30 @@ def call(**kw):
                               reasoning_effort=os.getenv("AUTOSOUP_REASONING_EFFORT", "low"), **kw)
 
 
+def wait_until_ready(base, timeout_s=1800):
+    """The endpoint file is written when the job starts; vLLM answers only after the weights load."""
+    import time
+    import urllib.request
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            with urllib.request.urlopen(base.rstrip("/") + "/models", timeout=5) as resp:
+                print("server ready:", json.loads(resp.read())["data"][0]["id"])
+                return
+        except Exception as e:
+            if time.time() > deadline:
+                sys.exit(f"vLLM at {base} not ready after {timeout_s}s ({e}); check the serve job log")
+            print(f"waiting for vLLM ({type(e).__name__}) ...", flush=True)
+            time.sleep(30)
+
+
 def main():
-    print("endpoint:", os.environ.get("HOSTED_VLLM_API_BASE"))
+    base = os.environ.get("HOSTED_VLLM_API_BASE", "").strip()
+    if not base:
+        sys.exit("HOSTED_VLLM_API_BASE is empty: ~/autosoup-endpoint does not exist yet. "
+                 "Is serve_vllm.sbatch running? (squeue -u $USER)")
+    print("endpoint:", base)
+    wait_until_ready(base)
     r = call(messages=[{"role": "user", "content": "Reply with the single word: ready"}])
     print("1. chat:", r.choices[0].message.content.strip()[:80])
 
