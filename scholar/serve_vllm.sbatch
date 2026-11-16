@@ -11,7 +11,7 @@
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=20
 #SBATCH --gres=gpu:1
-#SBATCH --time=0-12:00:00
+#SBATCH --time=04:00:00
 #SBATCH --output=%x-%j.log
 
 set -euo pipefail
