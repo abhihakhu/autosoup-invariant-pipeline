@@ -282,9 +282,12 @@ class AIAgent(ABC):
 
     def run_make(self, compile_only: bool = False) -> dict:
         logger.info("[INFO] Running make command...")
-        make_cmd = "make compile -j3" if compile_only else "make clean && make -j3"
+        # Parallel CBMC runs add up in memory; AUTOSOUP_MAKE_JOBS=1 runs them one at a time
+        jobs = os.environ.get("AUTOSOUP_MAKE_JOBS", "3")
+        make_cmd = f"make compile -j{jobs}" if compile_only else f"make clean && make -j{jobs}"
         start_time = time.perf_counter()
-        make_results = self.execute_command(make_cmd, workdir=self.harness_dir, timeout=1800)
+        make_results = self.execute_command(make_cmd, workdir=self.harness_dir,
+                                            timeout=int(os.environ.get("AUTOSOUP_MAKE_TIMEOUT", "1800")))
         make_results["elapsed_seconds"] = time.perf_counter() - start_time
         logger.info('Stdout:\n' + make_results.get('stdout', ''))
         logger.info('Stderr:\n' + make_results.get('stderr', ''))

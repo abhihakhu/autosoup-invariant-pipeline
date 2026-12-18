@@ -44,3 +44,21 @@ $WORK/venv/bin/python experiments/invariant-experiment/evaluate.py $WORK/runs > 
 - Whether `apptainer build --fakeroot` is allowed; if not, build `tools.sif` elsewhere and copy it.
 - How the paper's S1/S2 configs map to `--scope_bound` (matrix.json assumes 1 and 2).
 - gpt-oss-120b's context limit and `AUTOSOUP_MAX_INPUT_TOKENS` (default here 100000).
+
+## Claude-proposed invariants on an existing harness (`run_claude_inv.sbatch`)
+
+Runs `tests/llm_invariant.py` (the InvariantRefiner stage with Claude in place of the vLLM model)
+on a harness that already builds, with 240 GB and one CBMC job at a time (at -j3, CVE-2023-24821 used 134 GB and was OOM-killed). CBMC tools are run from `tools.sif` through
+wrapper scripts. Outputs go to `$WORK/runs/<CVE>/claude-<TAG>/`.
+
+```bash
+# From the Mac: send the harness together with its parent dir (Makefile.include, general-stubs.c)
+rsync -a ~/autosoup-invariant-exp/exp/pipeline_llm_riot/gnrc_sixlowpan_frag_rb <scholar>:$WORK/harnesses/
+# On Scholar: the key lives only in this shell's environment
+read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+sbatch --export=ALL,CVE=CVE-2023-24821,HARNESS=$WORK/harnesses/gnrc_sixlowpan_frag_rb/_rbuf_add \
+  scholar/run_claude_inv.sbatch
+# False-alarm check on patched code: ROOT=<patched tree>,TAG=fixed
+```
+
+The script removes the macOS-only `-D_SYS__ENDIAN_H_` from the copied Makefile.

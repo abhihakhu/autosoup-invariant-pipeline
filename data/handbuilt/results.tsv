@@ -1,0 +1,40 @@
+11-02_00:19	24820_A_s1	1800s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_00:33	3435_A_s1	175s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_00:35	3435_B_s1	161s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_01:05	3435_C_s1	1800s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_01:05	3435_D_s1	2s	VERIFICATION FAILED	violated=line 23	sink_fails=0
+11-02_01:54	3435_D2_s1	1s	VERIFICATION FAILED	violated=line 500	sink_fails=0
+11-02_02:29	3435_A_sink	1801s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_02:55	3435_B_sink	1510s	VERIFICATION FAILED	fails=24	unwind_fails=6	sink_fails=1
+11-02_03:25	3435_C_sink	1800s	TIMEOUT	fails=0	unwind_fails=0	sink_fails=0
+11-02_03:25	3435_D_multi	51s	VERIFICATION FAILED	violated=line 1172,line 1616,line 1617,line 1618,line 1619,line 1689,line 1706,line 1707,line 213,line 218,line 223,line 228,line 240,line 252,line 351,line 363,line 364,line 500,line 501,line 502,line 729,line 731,line 743,line 777,line 781,line 791	sink_fails=0
+11-08_21:56	3435_NBS_C	1800s	TIMEOUT(rc=142)	fails=0	unwind_fails=0	sink_fails=0
+11-08_21:56	3435_NBS_A	18s	VERIFICATION FAILED	fails=12	unwind_fails=3	sink_fails=3
+11-08_21:58	3435_NBS_B	92s	VERIFICATION FAILED	fails=15	unwind_fails=3	sink_fails=6
+11-08_22:00	3435_NBF_C	142s	TIMEOUT(rc=15)	fails=0	unwind_fails=0	sink_fails=0
+11-08_22:06	3435_RWS_inv	17s	VERIFICATION FAILED	fails=1482	unwind_fails=2	sink_fails=8
+11-08_22:07	3435_RWF_inv	72s	VERIFICATION FAILED	fails=738	unwind_fails=5	sink_fails=1
+11-08_22:16	3435_NBF_A	102s	OOM_KILLED	fails=0	unwind_fails=0	sink_fails=0
+12-06_19:04	3435_RWF_vuln_rerun	10972s	TIMEOUT(rc=142)	fails=0	unwind_fails=0	sink_fails=0
+12-06_19:14	3435_RWF_fixed_inv	600s	TIMEOUT(rc=142)	fails=0	unwind_fails=0	sink_fails=0
+12-06_19:24	3435_RWF_fixed_tightinv	600s	TIMEOUT(rc=142)	fails=0	unwind_fails=0	sink_fails=0
+12-06_19:29	3435_RWF_vuln_u1	300s	TIMEOUT(rc=142)	fails=0	unwind_fails=0	sink_fails=0
+12-06_19:31	3435_RWF_orig_u2	98s	VERIFICATION FAILED	fails=738	unwind_fails=5	sink_fails=1
+12-06_19:32	3435_RWF_vuln_rebuilt	69s	VERIFICATION FAILED	fails=738	unwind_fails=5	sink_fails=1
+12-06_19:34	3435_RWF_fixed_inv2	113s	VERIFICATION FAILED	fails=738	unwind_fails=5	sink_fails=1
+12-06_19:36	3435_RWF_fixed_tight2	83s	VERIFICATION FAILED	fails=736	unwind_fails=5	sink_fails=0
+12-06_19:39	3435_RWF_fixed_inv3	102s	VERIFICATION FAILED	fails=738	unwind_fails=5	sink_fails=1
+12-06_19:41	3435_RWF_fixed_tight3	83s	VERIFICATION FAILED	fails=735	unwind_fails=5	sink_fails=0
+12-06_19:52	3435_RWF_vuln_tight	213s	VERIFICATION FAILED	fails=736	unwind_fails=5	sink_fails=0
+12-06_19:54	3435_RWF_fixed_tight_arith	123s	VERIFICATION FAILED	fails=733	unwind_fails=5	sink_fails=0
+12-06_19:56	3435_sweep_NBS_u2	19s	VERIFICATION FAILED	fails=12	unwind_fails=3	sink_fails=3
+12-06_19:56	3435_sweep_NBS_u3	40s	VERIFICATION FAILED	fails=12	unwind_fails=3	sink_fails=3
+12-06_19:57	3435_sweep_NBS_u4	49s	VERIFICATION FAILED	fails=12	unwind_fails=3	sink_fails=3
+12-06_19:58	3435_sweep_NBS_u5	63s	VERIFICATION FAILED	fails=12	unwind_fails=3	sink_fails=3
+12-06_20:00	3435_sweep_NBS_u6	75s	VERIFICATION FAILED	fails=15	unwind_fails=3	sink_fails=6
+12-06_20:01	3435_sweep_NBS_u7	89s	VERIFICATION FAILED	fails=15	unwind_fails=3	sink_fails=6
+12-06_20:01	3435_sweep_RWS	17s	VERIFICATION FAILED	fails=1482	unwind_fails=2	sink_fails=8
+12-06_22:02	3435_RWF_vuln_llminv	59s	VERIFICATION FAILED	fails=740	unwind_fails=5	sink_fails=3
+12-06_22:03	3435_RWF_fixed_llminv	81s	VERIFICATION FAILED	fails=740	unwind_fails=5	sink_fails=3
+12-06_22:05	3435_RWF_vuln_llmnomask	112s	VERIFICATION FAILED	fails=739	unwind_fails=5	sink_fails=1
+12-06_22:07	3435_RWF_fixed_llmnomask	98s	VERIFICATION FAILED	fails=735	unwind_fails=5	sink_fails=0

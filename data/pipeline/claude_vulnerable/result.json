@@ -1,0 +1,377 @@
+{
+  "mode": "rewrite",
+  "loops": [
+    "l2cap_chan_destroy.5",
+    "le_ecred_conn_req.9",
+    "le_ecred_conn_req.10"
+  ],
+  "attempts": 1,
+  "proposals": [
+    {
+      "loop_id": "l2cap_chan_destroy.5",
+      "invariant": "1",
+      "assigns": [
+        "buf",
+        "le_chan->rx_queue"
+      ],
+      "rationale": "The loop has no counter. Each pass pops one buffer from the queue and unreferences it. I don't assume anything about the queue contents, so the invariant is just true. The assigns list has the loop variable buf and the FIFO, which k_fifo_get changes. net_buf_unref only changes the popped buffer, which is a separate object."
+    },
+    {
+      "loop_id": "le_ecred_conn_req.9",
+      "invariant": "0 <= i && (((unsigned int)i + (unsigned int)(buf->len / 2)) & 0xFFu) == (unsigned int)req_cid_count && __CPROVER_r_ok(buf->data, buf->len)",
+      "assigns": [
+        "i",
+        "scid",
+        "result",
+        "ch",
+        "buf->data",
+        "buf->len",
+        "__CPROVER_object_whole(chan)",
+        "__CPROVER_object_whole(dcid)",
+        "conn->channels"
+      ],
+      "rationale": "Each iteration takes 2 bytes from buf and adds 1 to i, so i + len/2 stays equal to req_cid_count, which is a uint8_t (modulo 256). i has no upper bound, so the out-of-bounds writes to chan[i] and dcid[i] stay reachable when there are more than 5 CIDs. r_ok(buf->data, buf->len) holds at the start because the harness assumes buf->len <= data_len, and the pull keeps it true. The assigns list includes the counters, result and ch, the net_buf data and length fields, and both arrays. It also includes conn->channels, which l2cap_chan_add appends to."
+    },
+    {
+      "loop_id": "le_ecred_conn_req.10",
+      "invariant": "0 <= i && i <= (int)req_cid_count",
+      "assigns": [
+        "i"
+      ],
+      "rationale": "This is a standard counted loop from 0 to req_cid_count. The bound uses req_cid_count (up to 255), not the size of the arrays, so the reads of dcid[i] and chan[i] can still go past the 5-element arrays. Only i is assigned in the loop. The connected callbacks are function pointers with unknown effects."
+    }
+  ],
+  "candidates": {
+    "le_ecred_conn_req.pointer_dereference.203": {
+      "description": "dereference failure: dead object in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.10": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.12": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.22": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.pointer_dereference.215": {
+      "description": "dereference failure: dead object in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.5": {
+      "description": "array 'dcid' lower bound in dcid[tmp_post_i$0]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.overflow.5": {
+      "description": "arithmetic overflow on signed + in i + 1",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.overflow.7": {
+      "description": "arithmetic overflow on signed + in i + 1",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.array_bounds.8": {
+      "description": "array 'dcid' upper bound in dcid[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.pointer_dereference.213": {
+      "description": "dereference failure: pointer invalid in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.2": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1657,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.array_bounds.1": {
+      "description": "array 'chan' lower bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1657,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.pointer_dereference.122": {
+      "description": "dereference failure: pointer invalid in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.array_bounds.20": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.4": {
+      "description": "array 'dcid' upper bound in dcid[tmp_post_i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.pointer_dereference.201": {
+      "description": "dereference failure: pointer invalid in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.3": {
+      "description": "array 'dcid' lower bound in dcid[tmp_post_i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.pointer_dereference.124": {
+      "description": "dereference failure: dead object in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.array_bounds.16": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.6": {
+      "description": "array 'dcid' upper bound in dcid[tmp_post_i$0]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9"
+    },
+    "le_ecred_conn_req.array_bounds.14": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.array_bounds.18": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10"
+    },
+    "le_ecred_conn_req.pointer_dereference.123": {
+      "description": "dereference failure: deallocated dynamic object in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9"
+    }
+  },
+  "confirmed": {
+    "le_ecred_conn_req.pointer_dereference.149": {
+      "description": "dereference failure: dead object in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.array_bounds.10": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.array_bounds.22": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.pointer_dereference.161": {
+      "description": "dereference failure: dead object in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.array_bounds.8": {
+      "description": "array 'dcid' upper bound in dcid[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.pointer_dereference.159": {
+      "description": "dereference failure: pointer invalid in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1707,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.pointer_dereference.147": {
+      "description": "dereference failure: pointer invalid in chan[i]->ops",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1706,
+      "loop_id": "le_ecred_conn_req.10",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 323.8
+    },
+    "le_ecred_conn_req.array_bounds.2": {
+      "description": "array 'chan' upper bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1657,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 103.8
+    },
+    "le_ecred_conn_req.pointer_dereference.80": {
+      "description": "dereference failure: pointer invalid in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 103.8
+    },
+    "le_ecred_conn_req.array_bounds.4": {
+      "description": "array 'dcid' upper bound in dcid[tmp_post_i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 103.8
+    },
+    "le_ecred_conn_req.array_bounds.6": {
+      "description": "array 'dcid' upper bound in dcid[tmp_post_i$0]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": true,
+      "bound": 8,
+      "confirm_seconds": 103.8
+    },
+    "le_ecred_conn_req.array_bounds.5": {
+      "description": "array 'dcid' lower bound in dcid[tmp_post_i$0]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.overflow.5": {
+      "description": "arithmetic overflow on signed + in i + 1",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.overflow.7": {
+      "description": "arithmetic overflow on signed + in i + 1",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1669,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.array_bounds.1": {
+      "description": "array 'chan' lower bound in chan[i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1657,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.array_bounds.3": {
+      "description": "array 'dcid' lower bound in dcid[tmp_post_i]",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.pointer_dereference.82": {
+      "description": "dereference failure: dead object in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    },
+    "le_ecred_conn_req.pointer_dereference.81": {
+      "description": "dereference failure: deallocated dynamic object in ch->rx",
+      "file": "subsys/bluetooth/host/l2cap.c",
+      "function": "le_ecred_conn_req",
+      "line": 1658,
+      "loop_id": "le_ecred_conn_req.9",
+      "confirmed": false
+    }
+  },
+  "verify_seconds": 470.3,
+  "elapsed_seconds": 1800.0
+}

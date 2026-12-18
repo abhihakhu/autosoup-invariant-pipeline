@@ -1,0 +1,11 @@
+A	ML=64	cbmc=.81s	VERIFICATION FAILED	sink_fails=0	unwind_fails=1	inv_fails=0
+B	ML=64	cbmc=.24s	VERIFICATION FAILED	sink_fails=8	unwind_fails=1	inv_fails=0
+C_weak	ML=64	contract=.62s cbmc=.34s	VERIFICATION FAILED	sink_fails=13	unwind_fails=0	inv_fails=1
+C_tight	ML=64	contract=.05s cbmc=.39s	VERIFICATION FAILED	sink_fails=11	unwind_fails=0	inv_fails=1
+D	ML=64	esbmc=204.16s	VERIFICATION FAILED	sink_fails=2	last_k = 50
+A	ML=64	cbmc=.14s	VERIFICATION FAILED	sink_fails=0	unwind_fails=1	inv_fails=0
+B	ML=64	cbmc=.18s	VERIFICATION FAILED	sink_fails=8	unwind_fails=1	inv_fails=0
+C_weak	ML=64	contract=.09s cbmc=.32s	VERIFICATION FAILED	sink_fails=13	unwind_fails=0	inv_fails=1
+C_tight	ML=64	contract=.02s cbmc=.31s	VERIFICATION FAILED	sink_fails=11	unwind_fails=0	inv_fails=1
+C_strong	ML=64	contract=.02s cbmc=.32s	VERIFICATION FAILED	sink_fails=11	unwind_fails=0	inv_fails=1
+D	ML=64	esbmc=168.00s	VERIFICATION FAILED	sink_fails=2	last_k = 50

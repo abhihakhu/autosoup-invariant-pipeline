@@ -1,0 +1,13 @@
+--- a/subsys/bluetooth/host/l2cap.c
++++ b/l2cap_lc.c
+@@ -1643,7 +1643,9 @@
+ 		goto response;
+ 	}
+ 
+-	while (buf->len >= sizeof(scid)) {
++	while (buf->len >= sizeof(scid))
++	__CPROVER_loop_invariant(0 <= i && i <= BT_L2CAP_ECRED_CHAN_MAX_PER_REQ && __CPROVER_r_ok(buf->data, buf->len))
++	{
+ 		uint16_t rc;
+ 		scid = net_buf_pull_le16(buf);
+ 
