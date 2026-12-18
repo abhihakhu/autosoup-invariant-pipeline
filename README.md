@@ -108,5 +108,5 @@ the vLLM endpoint.
 
 The AutoSOUP pipeline, prompts and evaluation data are by the AutoSOUP authors (arXiv:2605.10712). The original
 README is kept in [docs/AUTOSOUP_README.md](docs/AUTOSOUP_README.md). The invariant stage, loop rewriter, LLM
-adapter, Scholar scripts and the study in `study/` were added for this project by [team member names],
+adapter, Scholar scripts and the study in `study/` were added for this project by Abhi Hakhu, Ayush Singh, Lohit Jagarlamudi and Vickram Chennupati,
 Duality Lab, Purdue University. Experiments used Purdue RCAC's Scholar cluster, including its DGX Spark nodes.
